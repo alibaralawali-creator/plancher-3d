@@ -1218,7 +1218,7 @@ const OFF=1000;
 const PP={b:.30,h:.85}, PSb={b:.25,h:.55}, COL=.40;
 const $=id=>document.getElementById(id);
 // ===================== langue FR / EN =====================
-let LANG=(location.href.match(/[?#&]lang=(fr|en)/)||[])[1]||(/^fr/i.test(navigator.language||'')?'fr':'en');
+let LANG=(location.href.match(/[?#&]lang=(fr|en)/)||[])[1]||'en';   // anglais par défaut
 const EXACT={
 'Le projet':'The project',
 'Plancher d\'entrepôt industriel en béton armé C40, sur une grille de 5 × 7,5 m par 3 × 8,1 m (37,5 × 24,3 m). Charge d\'exploitation 10 kN/m².':'Industrial warehouse floor in C40 reinforced concrete on a 5 × 7.5 m by 3 × 8.1 m grid (37.5 × 24.3 m). Live load 10 kN/m².',
@@ -1592,6 +1592,11 @@ window.__app={goStep,startDemo,stopDemo,setLayer,go,ST,setFlow};
 const mS=location.href.match(/[?#&]step=(\d+)/);
 if(mS)setTimeout(()=>{startDemo();goStep(+mS[1]);demo.play=false;setPlay();},SHOT?300:2600);
 else if(/[?#&]demo/.test(location.href))setTimeout(startDemo,2600);
+// rendu « propre » pour illustrations : ?clean&view=under&xr
+if(/[?#&]clean/.test(location.href)){const st=document.createElement('style');st.textContent='#top,#dock,#hint,#legend,#tip,#player{display:none!important}';document.head.appendChild(st);}
+const mV=location.href.match(/[?#&]view=(\w+)/);if(mV&&VIEWS[mV[1]])setTimeout(()=>go(mV[1],10),SHOT?200:2700);
+if(/[?#&]xr(?:[&#]|$)/.test(location.href))setTimeout(()=>setXR(true),200);
+const mL=location.href.match(/[?#&]bars=([a-zA-Z,]+)/);if(mL)setTimeout(()=>mL[1].split(',').forEach(k=>setLayer(k,true)),250);
 })();
 </script>
 </body>
