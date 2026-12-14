@@ -2,8 +2,9 @@
 
 Course project 混凝土结构实训 — Shenzhen Polytechnic University.
 
-- **Interactive 3D model / 交互式三维模型 / maquette 3D**: open `index.html` (published with GitHub Pages). Works offline, on computer and phone; EN / FR interface with Chinese labels.
-- **Revit model / Revit 模型**: `Plancher_nervure_C40.rvt`
+- **Design software with 3D model / 设计软件（含三维模型）/ logiciel**: `logiciel/` — the site root redirects here. Works offline (PWA), on computer and phone; 中文 / FR / EN.
+- **Interactive 3D model (12-step demo) / 交互式三维模型 / maquette interactive**: `maquette/`.
+- **Revit model with all reinforcement / Revit 模型（含全部钢筋）**: `Plancher_nervure_C40.rvt`
 - **IFC model / IFC 模型**: `Plancher_nervure_C40.ifc`
 
 Grid 5 × 7.5 m × 3 × 8.1 m · C40 / HRB400 · live load 10 kN/m² · slab 90 mm · secondary beams 250 × 550 · main beams 300 × 850 · columns 400 × 400.

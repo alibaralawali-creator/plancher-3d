@@ -91,8 +91,9 @@
     return best;
   }
   /** Diamètre équivalent d_eq = Σ n d² / Σ n d (§7.1.2). */
-  const deqOf = x => x.n2 ? (x.n * x.d * x.d + x.n2 * x.d2 * x.d2) / (x.n * x.d + x.n2 * x.d2) : x.d;
-  const barTxt = (x, sym) => x ? `${x.n}${sym}${x.d}` + (x.n2 ? `+${x.n2}${sym}${x.d2}` : '') : '—';
+  const deqOf = x => x.parts ? (q => sum2(q, 2) / sum2(q, 1))([].concat.apply([], x.parts)) : x.n2 ? (x.n * x.d * x.d + x.n2 * x.d2 * x.d2) / (x.n * x.d + x.n2 * x.d2) : x.d;
+  const sum2 = (q, e) => q.reduce((a, [n, d]) => a + n * Math.pow(d, e), 0);
+  const barTxt = (x, sym) => x && x.parts ? x.parts.map(rw => rw.map(([n, d]) => n + sym + d).join('+')).join(' / ') : x ? `${x.n}${sym}${x.d}` + (x.n2 ? `+${x.n2}${sym}${x.d2}` : '') : '—';
 
   const ST_D = [8, 10, 12], ST_S = [200, 150, 120, 100];
   /** Étriers 2 brins : φ ≥ 8, espacement ≤ min(smax, 200) ; 100 mm seulement si nécessaire. */

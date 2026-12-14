@@ -200,7 +200,7 @@
     p.L(x0 + b - ins - 1.6, y0 + ins, x0 + b - ins - .2, y0 + ins + 1.6, Math.max(.25, sd * k), RED);
     const cx = x0 + b / 2, put = (lays, fromTop) => lays.forEach((ly, i) => {
       const d0 = lays[0].d, y = fromTop ? y0 + (o.cb + sd + d0 / 2 + (i ? d0 / 2 + 25 + ly.d / 2 : 0)) * k : y0 + h - (o.cb + sd + d0 / 2 + (i ? d0 / 2 + 25 + ly.d / 2 : 0)) * k;
-      ly.xs.forEach(dx => p.D(cx + dx * k, y, ly.d / 2 * k));
+      ly.xs.forEach((dx, j) => p.D(cx + dx * k, y, (ly.ds ? ly.ds[j] : ly.d) / 2 * k));
     });
     put(o.bot, false); put(o.top, true);
     if (o.skin) {

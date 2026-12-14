@@ -25,8 +25,31 @@
     col: 400, env: 'I', life: 50, hsMin: 70,
     prices: { conc: 600, steel: 5800, form: 70 },
     layout: { orient: 'Y', nsub: 3, hs: 90, bS: 250, hS: 550, bP: 300, hP: 850 },
-    options: { sls: true, slsInCost: true }
+    options: { sls: true, slsInCost: true },
+    // Armatures retenues dans le rapport et sur les plans (choix du projeteur, après ELS).
+    // Elles ne s'appliquent qu'à ce projet (clé = géométrie + charges) ; le logiciel les vérifie.
+    // Poutres : lits séparés par « / » (1er lit = lit extérieur), barres d'un même lit par « + ».
+    bars: {
+      slab: { A: [8, 180], '1': [10, 200], B: [10, 200], '2': [[8, 180], [8, 200]], C: [[8, 160], [8, 200]] },
+      ps: { A: '2C20', '1': '3C22', B: '3C25', '2': '3C20', C: '3C22' },
+      pp: { span: '4C32/2C25', B: '2C25+1C32/3C32', span2: '4C25', top: '2C25', skin: '3C12', hang: '2C20' }
+    }
   };
+  const sigOf = inp => [inp.layout.orient, inp.layout.nsub, inp.layout.hs, inp.layout.bS, inp.layout.hS, inp.layout.bP, inp.layout.hP,
+    inp.grid.x.join('x'), inp.grid.y.join('x'), inp.col, inp.loads.qk, inp.loads.finish, inp.factors.gG, inp.factors.gQ, inp.mat.concrete, inp.mat.steel, inp.env, inp.life].join('|');
+  DEFAULTS.bars.key = sigOf(DEFAULTS);
+  /** « 2C25+1C32/3C32 » → objet barre (mêmes champs que beamBars ; `parts` si un lit mélange deux diamètres). */
+  function parseBeam(t) {
+    const rows = t.split('/').map(rw => rw.split('+').map(p => { const k = p.trim().match(/^(\d+)\D+(\d+)$/); return [+k[1], +k[2]]; }));
+    const all = [].concat.apply([], rows);
+    const b = { As: sum(all.map(([n, d]) => area(n, d))), rows: rows.length, imposed: true };
+    if (rows.every(rw => rw.length === 1)) {
+      b.n = rows[0][0][0]; b.d = rows[0][0][1];
+      if (rows[1]) { b.n2 = rows[1][0][0]; b.d2 = rows[1][0][1]; } else b.per = b.n;
+    } else { b.parts = rows; b.n = sum(all.map(p => p[0])); b.d = Math.max.apply(null, all.map(p => p[1])); }
+    return b;
+  }
+  const slabOf = ([d, s]) => ({ d, s, As: area(1, d) * 1000 / s, imposed: true });
 
   // Coefficients de moment (redistribution plastique), appuis coulés avec la poutre
   function slabCoefs(n) {
@@ -75,6 +98,8 @@
 
     const r = { type: 'ribbed1', ok: true, predimOk: true, slsOk: true, why: [], checks: [], warn: [], inp, m, cov, gL,
       geo: { LX, LY, A, LPP, LPS, nPP, nPS, s, sI, nsub, nLinesPS, nLinesPP, lenPS, lenPP } };
+    const IMP = inp.bars && inp.bars.key === sigOf(inp) ? inp.bars : null;
+    r.imposed = !!IMP;
     const check = (id, ok, data, kind) => { r.checks.push(Object.assign({ id, ok, kind: kind || 'uls' }, data || {})); if (!ok) { if (kind === 'predim') r.predimOk = false; else if (kind === 'sls') r.slsOk = false; else if (kind !== 'warn') r.ok = false; r.why.push(id); } return ok; };
     const stop = () => fast && !(r.ok && r.predimOk && r.slsOk);
 
@@ -115,6 +140,11 @@
     }
     if (!r.ok) return finish(r);
     S.rows.forEach(x => { x.be = slabBar(x.req); x.bm = x.red ? slabBar(x.reqm) : x.be; });
+    if (IMP && IMP.slab) S.rows.forEach(x => {
+      const sp = IMP.slab[x.k]; if (!sp) return;
+      const [e, c] = Array.isArray(sp[0]) ? sp : [sp, sp], be = slabOf(e), bm = x.red ? slabOf(c) : be;
+      if (check('impSlab_' + x.k, be.As >= x.req - 1e-6 && bm.As >= x.reqm - 1e-6, { v: be.As, lim: x.req }, 'warn')) { x.beAuto = x.be; x.bmAuto = x.bm; x.be = be; x.bm = bm; }
+    });
     S.dist = Math.max(0.0015 * 1000 * hs, 0.15 * max(Object.values(S.As)), 251);
 
     // ================= POUTRE SECONDAIRE =================
@@ -144,6 +174,10 @@
     }
     if (!r.ok) return finish(r);
     B2.rows.forEach(x => { x.bar = beamBars(x.As, bS, x.top, cb, x.top ? 1 : 2); });
+    if (IMP && IMP.ps) B2.rows.forEach(x => {
+      const t = IMP.ps[x.k]; if (!t) return; const b = parseBeam(t);
+      if (check('impPS_' + x.k, b.As >= x.As - 1e-6, { v: b.As, lim: x.As }, 'warn')) { x.barAuto = x.bar; x.bar = b; }
+    });
     const lnMax = max(B2.ln);
     B2.V = [['AR', 0.50, lnFor('1', B2.ln)], ['BL', 0.55, lnFor('B', B2.ln)], ['BR', 0.55, lnFor('B', B2.ln)]]
       .map(([n, a, ln]) => ({ n, a, V: a * B2.q * ln }));
@@ -211,7 +245,16 @@
     B1.barT = beamBars(B1.AsT, bP, true, cb, 1);
     B1.hang = hangerBars(B1.Asb);
     B1.sz = 2 * (hP - hS) + 3 * bS;
-    if (B1.hw >= 450) B1.skin = skinBars(bP, B1.hw);
+    if (B1.hw >= 450) B1.skin = skinBars(bP, B1.h01 - hs);      // hw = h0 − hf (section en T), comme le rapport
+    if (IMP && IMP.pp) {
+      const P = IMP.pp, imp = (key, t, need, set) => { if (!t) return; const b = parseBeam(t); if (check('impPP_' + key, b.As >= need * (1 - 1e-3), { v: b.As, lim: need }, 'warn')) set(b); };
+      imp('span', P.span, B1.AsSpan, b => { B1.barSpanAuto = B1.barSpan; B1.barSpan = b; });
+      imp('B', P.B, B1.AsB, b => { B1.barBAuto = B1.barB; B1.barB = b; });
+      imp('top', P.top, B1.AsT, b => { B1.barT = b; });
+      imp('hang', P.hang, B1.Asb, b => { B1.hang = b; });
+      if (B1.skin) imp('skin', P.skin, B1.skin.req, b => { B1.skin = Object.assign({ req: B1.skin.req }, b); });
+      if (P.span2) B1.barSpan2 = parseBeam(P.span2);
+    }
     // vérifications « dans la note » (sections particulières), sans incidence sur le chiffrage
     B1.secs = [
       { id: 'span1', M: B1.spans[0].Mmax, b: B1.bf, h0: B1.h01 },
@@ -219,6 +262,7 @@
       { id: 'span2p', M: nPP > 2 ? B1.spans[1].Mmax : null, b: B1.bf, h0: B1.h01 },
       { id: 'span2n', M: nPP > 2 ? B1.spans[1].Mmin : null, b: bP, h0: B1.h01 }
     ].filter(x => x.M !== null).map(x => Object.assign(x, { r: flex(Math.abs(x.M), x.b, x.h0, m) }));
+    if (B1.barSpan2) { const s2 = B1.secs.find(x => x.id === 'span2p'); if (!s2 || !check('impPP_span2', B1.barSpan2.As >= Math.max(s2.r.As || 0, B1.Asmin) - 1e-6, { v: B1.barSpan2.As }, 'warn')) delete B1.barSpan2; }
 
     // ================= ÉTATS LIMITES DE SERVICE =================
     const useSls = inp.options && inp.options.sls;
@@ -323,10 +367,10 @@
         if (cB.w > wl) { const nb = slabBar(0, bB); if (nb) { bB = nb; changed = true; } }
         if (!changed) break;
       }
-      res.b1ini = b1ini; res.bBini = bBini;
+      res.b1ini = row(S.rows, '1').beAuto || b1ini; res.bBini = row(S.rows, 'B').beAuto || bBini;
       res.okW = res.cS.w <= wl && res.cB.w <= wl; res.okF = res.f <= res.lim;
-      if (b1 !== b1ini) r.slsAs.slab['1'] = b1.As;
-      if (bB !== bBini) r.slsAs.slab.B = bB.As;
+      if (b1 !== res.b1ini) r.slsAs.slab['1'] = b1.As;
+      if (bB !== res.bBini) r.slsAs.slab.B = bB.As;
       out.slab = res;
     }
     // ---- poutre secondaire ----
@@ -393,9 +437,9 @@
       if (res.fail) { res.okW = res.okF = false; }
       else {
         res.okW = res.cS.w <= wl && res.cB.w <= wl; res.okF = res.f <= res.lim;
-        res.bSini = bSini; res.bBini = bBini;
-        if (bS_ !== bSini) r.slsAs.pp.span = bS_.As;
-        if (bB !== bBini) r.slsAs.pp.B = bB.As;
+        res.bSini = B1.barSpanAuto || bSini; res.bBini = B1.barBAuto || bBini;
+        if (bS_ !== res.bSini) r.slsAs.pp.span = bS_.As;
+        if (bB !== res.bBini) r.slsAs.pp.B = bB.As;
       }
       out.pp = res;
     }

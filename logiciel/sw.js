@@ -1,6 +1,6 @@
 /* Service worker : met tous les fichiers de l'appli en cache pour l'usage hors ligne.
    Changer VERSION à chaque mise à jour des fichiers. */
-const VERSION = 'planchers-ba-v8-appuisABC';
+const VERSION = 'planchers-ba-v9-barres-rapport';
 const FILES = [
   './', './index.html', './manifest.webmanifest', './css/app.css', './css/print.css',
   './icons/icon.svg', './icons/icon-192.png', './icons/icon-512.png', './icons/icon-maskable-512.png',

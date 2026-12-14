@@ -59,7 +59,8 @@
       col: n('col'), env: v('env'), life: +v('life'), hsMin: n('hsMin'),
       prices: { conc: n('pConc'), steel: n('pSteel'), form: n('pForm') },
       layout: { orient: v('orient'), nsub: Math.round(n('nsub')), hs: n('hs'), bS: n('bS'), hS: n('hS'), bP: n('bP'), hP: n('hP') },
-      options: { sls: F('sls').checked, slsInCost: F('slsInCost').checked }
+      options: { sls: F('sls').checked, slsInCost: F('slsInCost').checked },
+      bars: TYPE().DEFAULTS.bars       // barres du rapport (appliquées seulement à ce projet)
     };
     const L0 = inp.layout;
     const nums = [inp.col, inp.hsMin, ...Object.values(inp.loads), ...Object.values(inp.factors), ...Object.values(inp.prices), L0.nsub, L0.hs, L0.bS, L0.hS, L0.bP, L0.hP];

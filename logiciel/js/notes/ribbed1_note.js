@@ -196,12 +196,12 @@
     // ======================= 8. Synthèse =======================
     push({ k: 'h2', t: 'n.summary' });
     push({ k: 'tbl', cap: 'n.tabSum', head: [T('n.element'), T('n.section'), T('n.bars')], rows: [
-      [T('n.slabS'), T('n.span1'), B.slab(S.rows.find(x => x.k === '1').be) + (r.sls && r.sls.slab.b1 !== r.sls.slab.b1ini ? ' → ' + B.slab(r.sls.slab.b1) : '')],
+      [T('n.slabS'), T('n.span1'), (r.sls && r.sls.slab.b1 !== r.sls.slab.b1ini ? B.slab(r.sls.slab.b1ini) + ' → ' + B.slab(r.sls.slab.b1) : B.slab(S.rows.find(x => x.k === '1').be))],
       [T('n.slabS'), T('n.supB'), B.slab(S.rows.find(x => x.k === 'B').be)],
       [T('n.psS'), T('n.span1'), B.beam(B2.rows.find(x => x.k === '1').bar)],
       [T('n.psS'), T('n.supB'), B.beam(xB.bar)],
       [T('n.psS'), T('n.stirrups'), B.st(B2.V[1].bar)],
-      [T('n.ppS'), T('n.spanMax'), B.beam(B1.barSpan) + (r.sls && r.sls.pp.bS && r.sls.pp.bS !== r.sls.pp.bSini ? ' → ' + B.beam(r.sls.pp.bS) : '')],
+      [T('n.ppS'), T('n.spanMax'), (r.sls && r.sls.pp.bS && r.sls.pp.bS !== r.sls.pp.bSini ? B.beam(r.sls.pp.bSini) + ' → ' + B.beam(r.sls.pp.bS) : B.beam(B1.barSpan))],
       [T('n.ppS'), T('n.supB'), B.beam(B1.barB)],
       [T('n.ppS'), T('n.topCont'), B.beam(B1.barT)],
       [T('n.ppS'), T('n.stirrups'), B1.shear.map(x => x.bar ? B.st(x.bar) : '—').join(' / ')],

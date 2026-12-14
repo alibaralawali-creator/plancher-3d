@@ -34,7 +34,8 @@
       const aRaw = S.l0 * (qg > 3 ? 1 / 3 : 1 / 4);
       let bot2 = null;
       const sec2 = (B1.secs || []).find(x => x.id === 'span2p');
-      if (sec2 && sec2.r && sec2.r.As) bot2 = RC.beamBars(Math.max(sec2.r.As, B1.Asmin), L.bP, false, r.cov.beam, 2);
+      if (B1.barSpan2) bot2 = B1.barSpan2;
+      else if (sec2 && sec2.r && sec2.r.As) bot2 = RC.beamBars(Math.max(sec2.r.As, B1.Asmin), L.bP, false, r.cov.beam, 2);
       const stOf = x => (x && x.bar) || RC.stirrupBars(B1.asvMin, B1.st.smax) || { d: 8, s: 200 };
       M.bars = {
         slab: {
@@ -60,6 +61,17 @@
     const res = [];
     if (!bar) return res;
     const put = (k, d, row) => { if (k <= 0) return; const inner = b - 2 * (cb + dst) - d; res.push({ d, row, xs: k === 1 ? [0] : Array.from({ length: k }, (_, i) => -inner / 2 + i * inner / (k - 1)) }); };
+    if (bar.parts) {
+      // lit mixte (ex. 2C25+1C32) : le groupe le plus nombreux aux angles, l'autre au centre
+      bar.parts.forEach((rw, row) => {
+        const N = rw.reduce((a, p) => a + p[0], 0), dmax = Math.max.apply(null, rw.map(p => p[1]));
+        const inner = b - 2 * (cb + dst) - dmax, xs = N === 1 ? [0] : Array.from({ length: N }, (_, i) => -inner / 2 + i * inner / (N - 1));
+        const ds = new Array(N).fill(rw[0][1]);
+        if (rw.length > 1) { const srt = rw.slice().sort((p, q) => q[0] - p[0]), nIn = N - srt[0][0], i0 = Math.floor((N - nIn) / 2); for (let i = 0; i < N; i++) ds[i] = (i >= i0 && i < i0 + nIn) ? srt[1][1] : srt[0][1]; }
+        res.push({ d: dmax, row, xs, ds });
+      });
+      return res;
+    }
     if (bar.n2) { put(bar.n, bar.d, 0); put(bar.n2, bar.d2, 1); }
     else { const per = bar.per || bar.n, n1 = Math.min(bar.n, per); put(n1, bar.d, 0); put(bar.n - n1, bar.d, 1); }
     return res;
@@ -248,8 +260,10 @@
         }
         if (LT.length) {
           const xs1 = LT[0].xs.map(mm);
-          rods(g, xs1.map(dx => [X + dx, t1, zA, X + dx, t1, zB2]), dT / 2, RB.ppTop, { k: 'bar', id: 'ppTopB1' });
-          if (LT[1]) rods(g, LT[1].xs.map(dx => [X + mm(dx), t2, V1 - .30 * l1, X + mm(dx), t2, V1 + .35 * l2]), mm(LT[1].d) / 2, RB.ppTop, { k: 'bar', id: 'ppTopB2' });
+          // un appel par diamètre (lits mixtes)
+          const byD = (ly, f) => { const ds = ly.ds || ly.xs.map(() => ly.d); [...new Set(ds)].forEach(d => f(ly.xs.filter((_, i) => ds[i] === d), d)); };
+          byD(LT[0], (xs, d) => rods(g, xs.map(dx => [X + mm(dx), t1, zA, X + mm(dx), t1, zB2]), mm(d) / 2, RB.ppTop, { k: 'bar', id: 'ppTopB1' }));
+          if (LT[1]) byD(LT[1], (xs, d) => rods(g, xs.map(dx => [X + mm(dx), t2, V1 - .30 * l1, X + mm(dx), t2, V1 + .35 * l2]), mm(d) / 2, RB.ppTop, { k: 'bar', id: 'ppTopB2' }));
         }
         // armatures de peau
         if (P.skin) {
