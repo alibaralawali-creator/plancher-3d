@@ -71,6 +71,8 @@
     // ======================= 3. Dalle =======================
     push({ k: 'h2', t: 'n.slab' });
     push({ k: 'p', t: 'n.slabIntro', a: { h: L.hs } });
+    const supSeq = k => Array.from({ length: k + 1 }, (_, i) => (i === 0 || i === k) ? 'A' : (i === 1 || i === k - 1) ? 'B' : 'C').join(' – ');
+    push({ k: 'p', t: S.nsl > 5 ? 'n.slabSeq5' : 'n.slabSeq', a: { n: S.nsl, seq: supSeq(S.nsl), seq5: supSeq(5) } });
     push({ k: 'h3', t: 'n.loads' });
     const pl = ld.plasterG * ld.plasterT / 1000;
     push({ k: 'eq', t: 'n.gk', f: 'g_k = g_rev + γ_c h + γ_e e', v: `${n(ld.finish, 3)} + ${n(ld.gc, 0)} × ${n(L.hs / 1000, 3)} + ${n(ld.plasterG, 0)} × ${n(ld.plasterT / 1000, 3)}`, res: `${n(S.gk, 3)} kN/m²` });
@@ -94,6 +96,7 @@
     // ======================= 4. Poutre secondaire =======================
     push({ k: 'h2', t: 'n.ps' });
     push({ k: 'p', t: 'n.psIntro', a: { b: L.bS, h: L.hS } });
+    push({ k: 'p', t: r.geo.nPS > 5 ? 'n.psSeq5' : 'n.slabSeq', a: { n: r.geo.nPS, seq: supSeq(r.geo.nPS), seq5: supSeq(5) } });
     push({ k: 'h3', t: 'n.loads' });
     push({ k: 'tbl', cap: 'n.tabPsLoads', head: [T('n.item'), T('n.calc'), T('n.value')], rows: [
       [T('n.fromSlab'), `${n(S.gk, 3)} × ${n(g.s, 3)}`, n(B2.gSlab, 3) + ' kN/m'],
