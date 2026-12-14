@@ -1,0 +1,224 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover,user-scalable=no">
+<title>Planchers BA · maquette 3D</title>
+<meta name="description" content="Maquette 3D, dimensionnement et optimisation de planchers en béton armé (GB 50010-2010 / GB 50009-2012)">
+<meta name="theme-color" content="#0b0f1a">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="icons/icon.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="icons/icon-192.png">
+<link rel="stylesheet" href="css/app.css">
+<link rel="stylesheet" href="css/print.css" media="print">
+</head>
+<body>
+<canvas id="c"></canvas>
+<div id="loading"><div><div class="sp"></div><div class="sub">Chargement · 加载中 · Loading…</div></div></div>
+
+<header id="top" class="panel">
+  <div class="logo" aria-hidden="true"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M3 9l9-5 9 5-9 5-9-5z"/><path d="M3 9v6l9 5 9-5V9"/><path d="M12 14v6"/></svg></div>
+  <div class="t"><h1 id="hTitle"></h1><p id="hSub"></p></div>
+  <button id="stat" class="stat" type="button"></button>
+  <div class="langs" role="group" aria-label="Langue"><button data-lang="zh">中</button><button data-lang="fr">FR</button><button data-lang="en">EN</button></div>
+</header>
+
+<div id="legend" class="panel"></div>
+<div id="tip" class="panel"></div>
+<div id="hint" class="panel" data-k="hint"></div>
+<div id="toast" class="panel"></div>
+
+<nav id="dock" class="panel">
+  <button class="db play" id="bDemo" type="button"><svg viewBox="0 0 24 24"><path d="M7 4l13 8-13 8z" fill="currentColor" stroke="none"/></svg><span data-k="demo"></span></button>
+  <button class="db" data-s="views" type="button"><svg viewBox="0 0 24 24"><path d="M2 12s4-7 10-7 10 7 10 7-4 7-10 7S2 12 2 12z"/><circle cx="12" cy="12" r="3"/></svg><span data-k="views"></span></button>
+  <button class="db" data-s="layers" type="button"><svg viewBox="0 0 24 24"><path d="M12 3l9 5-9 5-9-5 9-5z"/><path d="M3 13l9 5 9-5"/></svg><span data-k="layers"></span></button>
+  <button class="db" data-s="tools" type="button"><svg viewBox="0 0 24 24"><path d="M4 20L20 4"/><path d="M4 4h6v6H4zM14 14h6v6h-6z"/></svg><span data-k="tools"></span></button>
+  <button class="db calc" id="bCalc" type="button"><svg viewBox="0 0 24 24"><rect x="5" y="3" width="14" height="18" rx="1.5"/><path d="M8 7h8M8 11h2M12 11h2M8 15h2M12 15h2M16 11v4"/></svg><span data-k="calc"></span></button>
+</nav>
+
+<section class="sheet panel" id="s-views">
+  <h2><span data-k="views"></span><small data-k="viewsSub"></small></h2>
+  <div class="grid2" id="viewBtns"></div>
+</section>
+<section class="sheet panel" id="s-layers">
+  <h2><span data-k="layers"></span><small data-k="layersSub"></small></h2>
+  <div class="grid2" id="layerBtns"></div>
+  <div class="row" style="margin-top:14px"><span data-k="xray"></span><b id="xrV"></b></div>
+  <div class="tg" id="xr"><span class="sw" style="background:linear-gradient(90deg,#b9b2ab,transparent)"></span><div><span data-k="xrayT"></span><span class="z" data-k="xrayZ"></span></div></div>
+</section>
+<section class="sheet panel" id="s-tools">
+  <h2><span data-k="tools"></span></h2>
+  <div class="row"><span data-k="exploded"></span><b id="exV">0 %</b></div>
+  <input type="range" id="ex" min="0" max="100" value="0">
+  <div class="row"><span data-k="vcut"></span><b id="cutV">off</b></div>
+  <input type="range" id="cut" min="0" max="1000" value="1000">
+  <div class="row"><span data-k="hcut"></span><b id="hcutV">off</b></div>
+  <input type="range" id="hcut" min="0" max="320" value="320">
+  <div class="grid2" style="margin-top:12px">
+    <div class="tg vb" id="tFlow"><b data-k="flow"></b><span class="z" data-k="flowZ"></span></div>
+    <div class="tg vb" id="tRot"><b data-k="rot"></b><span class="z" data-k="rotZ"></span></div>
+    <div class="tg vb" id="tDim"><b data-k="dims"></b><span class="z" data-k="dimsZ"></span></div>
+    <div class="tg vb" id="tReset"><b data-k="reset"></b><span class="z" data-k="resetZ"></span></div>
+  </div>
+</section>
+
+<!-- ======================= Tiroir « Dimensionner » ======================= -->
+<aside id="drawer" class="panel" aria-label="Dimensionner">
+  <div class="dr-head">
+    <div class="grab" id="grab" aria-hidden="true"></div>
+    <nav class="tabs" role="tablist">
+      <button data-tab="input" class="on" type="button"><span data-k="tInput"></span></button>
+      <button data-tab="res" type="button"><span data-k="tRes"></span><i id="tabDot"></i></button>
+      <button data-tab="opt" type="button"><span data-k="tOpt"></span></button>
+      <button data-tab="dwg" type="button"><span data-k="tDwg"></span></button>
+      <button data-tab="note" type="button"><span data-k="tNote"></span></button>
+    </nav>
+    <button class="ic" id="drClose" type="button" aria-label="Fermer"><svg viewBox="0 0 24 24"><path d="M6 6l12 12M18 6L6 18"/></svg></button>
+  </div>
+
+  <div class="dr-body">
+    <!-- Saisie -->
+    <section class="pane on" id="p-input">
+      <div class="pane-intro"><h2 data-k="inTitle"></h2><button id="btnExample" type="button" class="btn red sm" data-i="ui.example"></button></div>
+      <form id="form" autocomplete="off" onsubmit="return false">
+        <fieldset><legend><span class="num">1</span><span data-i="ui.secGrid"></span><em id="sumGrid"></em></legend>
+          <div class="fields">
+            <label class="f full"><span data-i="ui.spansX"></span><input name="gx" spellcheck="false"></label>
+            <label class="f full"><span data-i="ui.spansY"></span><input name="gy" spellcheck="false"></label>
+            <p class="hint full" data-i="ui.spansHelp"></p>
+            <label class="f"><span data-i="ui.col"></span><div class="u"><input name="col" type="number" min="200" step="50"><i>mm</i></div></label>
+          </div>
+        </fieldset>
+        <fieldset><legend><span class="num">2</span><span data-i="ui.secSect"></span><em id="sumSect"></em></legend>
+          <div class="fields">
+            <div class="f full"><span data-i="ui.orient"></span>
+              <div class="toggle" id="orientT">
+                <button type="button" data-o="Y"><svg viewBox="0 0 24 24"><path d="M6 3v18M18 3v18" stroke-width="3"/><path d="M6 9h12M6 15h12" stroke-width="1.3"/></svg><span data-i="ui.orientYs"></span></button>
+                <button type="button" data-o="X"><svg viewBox="0 0 24 24"><path d="M3 6h18M3 18h18" stroke-width="3"/><path d="M9 6v12M15 6v12" stroke-width="1.3"/></svg><span data-i="ui.orientXs"></span></button>
+              </div>
+              <input type="hidden" name="orient">
+            </div>
+            <div class="f"><span data-i="ui.nsubS"></span>
+              <div class="stepper"><button type="button" data-step="-1">−</button><input name="nsub" type="number" min="2" max="6" readonly><button type="button" data-step="1">+</button></div>
+            </div>
+            <label class="f"><span data-i="ui.slabH"></span><div class="u"><input name="hs" type="number" step="10" min="60"><i>mm</i></div></label>
+            <div class="f pair"><span data-i="ui.psBH"></span><div class="u2"><input name="bS" type="number" step="50" min="150" aria-label="b"><b>×</b><input name="hS" type="number" step="50" min="250" aria-label="h"><i>mm</i></div></div>
+            <div class="f pair"><span data-i="ui.ppBH"></span><div class="u2"><input name="bP" type="number" step="50" min="200" aria-label="b"><b>×</b><input name="hP" type="number" step="50" min="300" aria-label="h"><i>mm</i></div></div>
+          </div>
+        </fieldset>
+        <fieldset><legend><span class="num">3</span><span data-i="ui.secLoads"></span><em id="sumLoads"></em></legend>
+          <div class="fields">
+            <label class="f"><span data-i="ui.qkS"></span><div class="u"><input name="qk" type="number" step="0.5" min="0"><i>kN/m²</i></div></label>
+            <label class="f"><span data-i="ui.finishS"></span><div class="u"><input name="finish" type="number" step="0.05" min="0"><i>kN/m²</i></div></label>
+            <details class="adv full"><summary data-i="ui.advanced"></summary>
+              <div class="fields">
+                <label class="f"><span data-i="ui.plasterTS"></span><div class="u"><input name="plasterT" type="number" step="1" min="0"><i>mm</i></div></label>
+                <label class="f"><span data-i="ui.plasterGS"></span><div class="u"><input name="plasterG" type="number" step="0.5" min="0"><i>kN/m³</i></div></label>
+                <label class="f"><span data-i="ui.gcS"></span><div class="u"><input name="gc" type="number" step="0.5" min="20"><i>kN/m³</i></div></label>
+                <label class="f"><span>ψ<sub>q</sub></span><div class="u"><input name="psiQ" type="number" step="0.1" min="0" max="1"></div></label>
+                <label class="f"><span>γ<sub>G</sub></span><div class="u"><input name="gG" type="number" step="0.05" min="1"></div></label>
+                <label class="f"><span>γ<sub>Q</sub></span><div class="u"><input name="gQ" type="number" step="0.05" min="1"></div></label>
+              </div>
+            </details>
+          </div>
+        </fieldset>
+        <fieldset><legend><span class="num">4</span><span data-i="ui.secMat"></span><em id="sumMat"></em></legend>
+          <div class="fields">
+            <label class="f"><span data-i="ui.concrete"></span><select name="concrete"></select></label>
+            <label class="f"><span data-i="ui.steelS"></span><select name="steel"></select></label>
+            <details class="adv full"><summary data-i="ui.advanced"></summary>
+              <div class="fields">
+                <label class="f"><span data-i="ui.stirrup"></span><select name="stirrup"></select></label>
+                <label class="f"><span data-i="ui.envS"></span><select name="env"><option>I</option><option>IIa</option><option>IIb</option><option>IIIa</option><option>IIIb</option></select></label>
+                <label class="f"><span data-i="ui.lifeS"></span><select name="life"><option>50</option><option>100</option></select></label>
+                <label class="f"><span data-i="ui.hsMinS"></span><div class="u"><input name="hsMin" type="number" step="10" min="60"><i>mm</i></div></label>
+              </div>
+            </details>
+          </div>
+        </fieldset>
+        <fieldset><legend><span class="num">5</span><span data-i="ui.secPrice"></span><em id="sumPrice"></em></legend>
+          <div class="fields">
+            <label class="f"><span data-i="ui.pConcS"></span><div class="u"><input name="pConc" type="number" step="10" min="0"><i>¥/m³</i></div></label>
+            <label class="f"><span data-i="ui.pSteelS"></span><div class="u"><input name="pSteel" type="number" step="50" min="0"><i>¥/t</i></div></label>
+            <label class="f"><span data-i="ui.pFormS"></span><div class="u"><input name="pForm" type="number" step="5" min="0"><i>¥/m²</i></div></label>
+            <label class="swi full"><input type="checkbox" name="sls"><span class="track"></span><span data-i="ui.sls"></span></label>
+            <label class="swi full"><input type="checkbox" name="slsInCost"><span class="track"></span><span data-i="ui.slsInCost"></span></label>
+          </div>
+        </fieldset>
+        <p id="msg" class="msg"></p>
+      </form>
+    </section>
+
+    <!-- Résultats -->
+    <section class="pane" id="p-res"><div id="results"></div></section>
+
+    <!-- Optimisation -->
+    <section class="pane" id="p-opt">
+      <div class="pane-intro col">
+        <h2 data-i="ui.optTitle"></h2>
+        <p class="muted" data-i="ui.optIntro"></p>
+        <div class="run">
+          <button id="btnRun" class="btn red" type="button" data-i="ui.run"></button>
+          <button id="btnStop" class="btn" type="button" hidden data-i="ui.stop"></button>
+          <span id="optInfo" class="msg"></span>
+        </div>
+        <div class="prog" id="optProg" hidden><div></div></div>
+        <details class="adv"><summary data-i="ui.optSettings"></summary>
+          <div id="ranges" class="ranges"></div>
+          <button id="btnAuto" class="btn sm" type="button" data-i="ui.auto"></button>
+        </details>
+      </div>
+      <div id="optOut"></div>
+    </section>
+
+    <!-- Plans / dessins -->
+    <section class="pane" id="p-dwg">
+      <div class="pane-intro col"><h2 data-k="dwgTitle"></h2><p class="muted" data-k="dwgIntro"></p></div>
+      <div id="dwgOut"></div>
+    </section>
+
+    <!-- Note -->
+    <section class="pane" id="p-note">
+      <div class="note-bar"><span class="muted" data-i="ui.noteHint"></span><button id="btnPrint" class="btn red" type="button" data-i="ui.print"></button></div>
+      <article id="note" class="note"></article>
+    </section>
+  </div>
+  <div class="dr-foot"><span data-i="ui.footer"></span> <span id="offline"></span><button id="btnInstall" class="btn sm" type="button" hidden data-i="ui.install"></button></div>
+</aside>
+
+<div id="dwgView" class="dwgv" role="dialog" aria-modal="true">
+  <div class="dwgv-bar panel"><b id="dwgvT"></b><button class="ic" id="dwgvOut" type="button" aria-label="−">−</button><button class="ic" id="dwgvIn" type="button" aria-label="+">+</button><button class="ic" id="dwgvClose" type="button" aria-label="Fermer"><svg viewBox="0 0 24 24"><path d="M6 6l12 12M18 6L6 18"/></svg></button></div>
+  <div class="dwgv-body"><div class="dwg-card" id="dwgvC"></div></div>
+</div>
+
+<section id="player" class="panel">
+  <div class="st"><span id="pNum"></span><span data-k="demoT"></span></div>
+  <h3 id="pT"></h3>
+  <p class="zh" id="pZ"></p>
+  <p class="tx" id="pX"></p>
+  <div class="kv" id="pK"></div>
+  <div class="prog2" id="pProg"></div>
+  <div class="ctr">
+    <button id="pPrev" type="button" aria-label="Précédent"><svg viewBox="0 0 24 24"><path d="M15 18l-6-6 6-6"/></svg></button>
+    <button class="main" id="pPlay" type="button"><span id="pPlayI">❚❚</span><span id="pPlayT"></span></button>
+    <button id="pNext" type="button" aria-label="Suivant"><svg viewBox="0 0 24 24"><path d="M9 18l6-6-6-6"/></svg></button>
+    <button id="pClose" type="button" aria-label="Quitter"><svg viewBox="0 0 24 24"><path d="M6 6l12 12M18 6L6 18"/></svg></button>
+  </div>
+</section>
+
+<script src="lib/three.min.js"></script>
+<script src="lib/OrbitControls.js"></script>
+<script src="js/core/gb.js"></script>
+<script src="js/core/rc.js"></script>
+<script src="js/types/ribbed1.js"></script>
+<script src="js/notes/ribbed1_note.js"></script>
+<script src="js/optimizer.js"></script>
+<script src="js/i18n.js"></script>
+<script src="js/note.js"></script>
+<script src="js/charts.js"></script>
+<script src="js/scene3d.js"></script>
+<script src="js/drawings.js"></script>
+<script src="js/texts3d.js"></script>
+<script src="js/app.js"></script>
+</body>
+</html>

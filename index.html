@@ -1237,7 +1237,7 @@ const EXACT={
 '7 · Ferraillage de la poutre secondaire':'7 · Secondary beam reinforcement',
 '3C22 en travée (section en T, b\'f = 2 400 mm), 3C25 sur l\'appui B, étriers Φ8@200. Les aciers inférieurs de CL1 passent au-dessus de ceux de ZL1.':'3C22 in the span (T-section, b\'f = 2 400 mm), 3C25 over support B, stirrups Φ8@200. The bottom bars of CL1 pass above those of ZL1.',
 '8 · ZL1 en travée : les suspentes':'8 · ZL1 at mid-span: hanger bars',
-'4C32 + 2C25 en partie basse. Sous chaque poutre secondaire, deux suspentes C20 à 60° reprennent la charge ponctuelle F = 376,6 kN.':'Bottom bars 4C32 + 2C25. Under each secondary beam, two C20 hanger bars at 60° carry the point load F = 376.6 kN.',
+'4C32 + 2C25 en partie basse. Sous chaque poutre secondaire, deux suspentes C20 à 60° reprennent la charge ponctuelle F = 375,3 kN.':'Bottom bars 4C32 + 2C25. Under each secondary beam, two C20 hanger bars at 60° carry the point load F = 375.3 kN.',
 '9 · ZL1 sur l\'appui B':'9 · ZL1 over support B',
 'Deux lits d\'aciers supérieurs (2C25 + 1C32 / 3C32), arrêtés selon le diagramme des matériaux. Étriers resserrés Φ10@120 et Φ10@150 près de l\'appui.':'Two layers of top bars (2C25 + 1C32 / 3C32), curtailed according to the resisting-moment diagram. Closer stirrups Φ10@120 and Φ10@150 near the support.',
 '10 · Coupe transversale de ZL1':'10 · Cross-section of ZL1',
@@ -1346,7 +1346,7 @@ for(let i=0;i<=5;i++)for(let j=0;j<3;j++)box(G.pp,PP.b,PP.h-HS,BZ,i*BX,H-HS-(PP.
 // poutres secondaires : tous les 2,7 m, sens ①→⑥, 250×550
 for(let q=0;q<=9;q++)for(let i=0;i<5;i++)box(G.ps,BX,PSb.h-HS,PSb.b,i*BX+BX/2,H-HS-(PSb.h-HS)/2,q*S,MAT.ps,{t:'Poutre secondaire CL1 · '+(q%3===0?'axe '+A[q/3]:'intermédiaire')+' · '+L[i]+'–'+L[i+1],z:'次梁 CL1',d:['250 × 550 mm','l₀ = 7,2 m · 5 travées',q%3===0?'Sur une file de poteaux, mais reste une PS (aucune poutre ne s\'appuie dessus)':'Appuyée sur les poutres principales']});
 // dalle : rive au nu extérieur des poteaux (comme dans Revit)
-box(G.sl,LX+COL,HS,LZ+COL,LX/2,H-HS/2,LZ/2,MAT.sl,{t:'Dalle B1',z:'板 B1',d:['h = 90 mm · l₀ = 2,45 m','Unidirectionnelle : 7,5 / 2,7 = 2,78 > 2','q = 17,10 kN/m (bande de 1 m)']});
+box(G.sl,LX+COL,HS,LZ+COL,LX/2,H-HS/2,LZ/2,MAT.sl,{t:'Dalle B1',z:'板 B1',d:['h = 90 mm · l₀ = 2,45 m','Unidirectionnelle : 7,5 / 2,7 = 2,78 > 2','q = 17,04 kN/m (bande de 1 m)']});
 
 // ===================== armatures =====================
 const UP=new THREE.Vector3(0,1,0),_m=new THREE.Matrix4(),_q=new THREE.Quaternion(),_s=new THREE.Vector3(),_p=new THREE.Vector3(),_d=new THREE.Vector3();
@@ -1365,7 +1365,7 @@ function stirrups(g,shape,r,pos,mat,info,axis){
  const X=BX,g=G.rPP,yb=H-PP.h,zB=BZ,zE=12.15;
  const b1=yb+.02+.008+.016,b2=b1+.016+.025+.0125;
  const t1=H-.015-.010-.025-.016,t2=t1-.016-.032-.016;   // sous les aciers de dalle et de CL1
- rods(g,[-.106,-.035,.035,.106].map(dx=>[X+dx,b1,-.17,X+dx,b1,zB+.30]),.016,RB.pp,{t:'① 4C32 — lit inférieur 1, travée de rive',z:'主梁底筋',d:['4C32 + 2C25 = 4 199 mm²','Mu = 1 164,4 ≥ M = 882,5 kN·m ✓','Espacement net 38,7 mm ≥ max(25 ; d = 32) ✓']});
+ rods(g,[-.106,-.035,.035,.106].map(dx=>[X+dx,b1,-.17,X+dx,b1,zB+.30]),.016,RB.pp,{t:'① 4C32 — lit inférieur 1, travée de rive',z:'主梁底筋',d:['4C32 + 2C25 = 4 199 mm²','Mu = 1 164,4 ≥ M = 879,9 kN·m ✓','Espacement net 38,7 mm ≥ max(25 ; d = 32) ✓']});
  rods(g,[-.11,.11].map(dx=>[X+dx,b2,-.10,X+dx,b2,zB-.8]),.0125,RB.pp,{t:'② 2C25 — lit inférieur 2',z:'主梁第二排底筋',d:['Arrêté selon le diagramme des matériaux','Lits espacés de 25 mm ≥ d ✓']});
  rods(g,[-.106,-.035,.035,.106].map(dx=>[X+dx,b1,zB-.30,X+dx,b1,zE]),.0125,RB.pp,{t:'③ 4C25 — inférieurs, travée centrale',z:'中跨底筋',d:['As = 1 963 mm² · M = 499,6 kN·m']});
  rods(g,[-.1075,.1075].map(dx=>[X+dx,t1,-.17,X+dx,t1,zE]),.0125,RB.ppTop,{t:'④ 2C25 — aciers d\'angle continus',z:'通长角筋',d:['Recouvrements selon 22G101-1','Tiennent les étriers']});
@@ -1374,10 +1374,10 @@ function stirrups(g,shape,r,pos,mat,info,axis){
  rods(g,[-.116,.116].flatMap(dx=>[2.34,2.53,2.72].map(y=>[X+dx,y,-.15,X+dx,y,zE])),.006,RB.skin,{t:'⑪ Armatures de peau 3C12 par face',z:'腰筋',d:['hw = 720 mm ≥ 450 mm','Espacement ≤ 200 mm · épingles Φ8@400']});
  const sz=[];let z=.25;while(z<zE){if(!(z>zB-.2&&z<zB+.2))sz.push(+z.toFixed(3));z+=(z>5.4&&z<zB)?.12:(z>zB&&z<10.8)?.15:.2;}
  const w=.13,ya=yb+.024,yt=H-.024;
- stirrups(g,[[X-w,ya],[X+w,ya],[X+w,yt],[X-w,yt],[X-w,ya],[X-w+.07,ya+.07]],.0045,sz,RB.stir,{t:'⑦⑧⑨ Étriers ZL1, crochets 135°',z:'箍筋',d:['Φ8@200 en zone courante','Φ10@120 côté travée 1 de B · Φ10@150 côté travée 2','Vcs = 541,5 kN ≥ V = 515,8 kN ✓']},'z');
+ stirrups(g,[[X-w,ya],[X+w,ya],[X+w,yt],[X-w,yt],[X-w,ya],[X-w+.07,ya+.07]],.0045,sz,RB.stir,{t:'⑦⑧⑨ Étriers ZL1, crochets 135°',z:'箍筋',d:['Φ8@200 en zone courante','Φ10@120 côté travée 1 de B · Φ10@150 côté travée 2','Vcs = 541,5 kN ≥ V = 514,2 kN ✓']},'z');
  [2.7,5.4,10.8].forEach(zc=>[-.06,.06].forEach(dx=>{const top=t1-.03,bot=b1+.035,d=(top-bot)/Math.tan(Math.PI/3);
   const p=[[zc-.175-d-.4,top],[zc-.175-d,top],[zc-.175,bot],[zc+.175,bot],[zc+.175+d,top],[zc+.175+d+.4,top]].map(([z,y])=>new THREE.Vector3(X+dx,y,z));
-  const m=new THREE.Mesh(polyTube(p,.01),RB.hang);m.userData.info={t:'Suspentes 2C20 à 60°',z:'吊筋',d:['F = 376,6 kN (réaction de CL1)','Asb = F / (2 fy sin 60°) = 604 ≤ 628 mm² ✓']};g.add(m);pick.push(m);}));
+  const m=new THREE.Mesh(polyTube(p,.01),RB.hang);m.userData.info={t:'Suspentes 2C20 à 60°',z:'吊筋',d:['F = 375,3 kN (réaction de CL1)','Asb = F / (2 fy sin 60°) = 602 ≤ 628 mm² ✓']};g.add(m);pick.push(m);}));
 }
 // ---- CL1 sur z = 2,7 : travée ①–② + appui ② ----
 {
@@ -1518,7 +1518,7 @@ $('tReset').onclick=()=>{reset(true);closeSheets();};
 function reset(moveCam){setFlow(false);G.axes.visible=true;for(const k in ST.build){ST.build[k]=1;G[k].visible=true;}['rPP','rPS','rSL'].forEach(k=>G[k].visible=false);G.axes.visible=G.dims.visible=true;
  tween(ST,'ex',0,600);tween(ST,'cut',OFF,10);ST.hcut=OFF;$('ex').value=0;$('cut').value=243;$('hcut').value=320;$('exV').textContent='0 %';$('cutV').textContent=$('hcutV').textContent='off';
  setXR(false);ctl.autoRotate=false;legend();syncUI();if(moveCam)go('iso');}
-const SEC=[['Dalle B1 · 板','h = 90 mm','l₀ = 2,45 m'],['Poutre secondaire CL1 · 次梁','250 × 550','l₀ = 7,2 m'],['Poutre principale ZL1 · 主梁','300 × 850','l₀ = 8,1 m'],['Poteau KZ1 · 柱','400 × 400','±0 → +3,000'],['Charges · 荷载','Gk dalle = 3,155 kN/m²','Qk = 10 kN/m²'],['Combinaison · 组合','1,3 G + 1,3 Q','C40 / HRB400']];
+const SEC=[['Dalle B1 · 板','h = 90 mm','l₀ = 2,45 m'],['Poutre secondaire CL1 · 次梁','250 × 550','l₀ = 7,2 m'],['Poutre principale ZL1 · 主梁','300 × 850','l₀ = 8,1 m'],['Poteau KZ1 · 柱','400 × 400','±0 → +3,000'],['Charges · 荷载','Gk dalle = 3,105 kN/m²','Qk = 10 kN/m²'],['Combinaison · 组合','1,3 G + 1,3 Q','C40 / HRB400']];
 $('tblSec').innerHTML='<tr><th>Élément</th><th>Section</th><th>Portée</th></tr>'+SEC.map(r=>'<tr><td>'+r[0]+'</td><td>'+r[1]+'</td><td>'+r[2]+'</td></tr>').join('');
 const BAR=[['Dalle · travée de rive','C10@200'],['Dalle · appuis A / B / C','C8@180 / C10@200 / C8@160'],['Dalle · bande intermédiaire (×0,8)','C8@200'],['Dalle · répartition','C6@200'],['CL1 · travée 1 / appui B','3C22 / 3C25'],['CL1 · étriers','Φ8@200'],['ZL1 · travée de rive (bas)','4C32 + 2C25'],['ZL1 · appui B (haut)','2C25+1C32 / 3C32'],['ZL1 · étriers','Φ8@200 · Φ10@120/150'],['ZL1 · suspentes 吊筋','2C20 à 60°'],['ZL1 · peau 腰筋','3C12 par face']];
 $('tblBar').innerHTML='<tr><th>Zone</th><th>Aciers</th></tr>'+BAR.map(r=>'<tr><td>'+r[0]+'</td><td>'+r[1]+'</td></tr>').join('');
@@ -1545,13 +1545,13 @@ setTimeout(hideHint,8000);
 const STEPS=[
  {t:'Le projet',z:'工程概况 · 钢筋混凝土单向板肋梁楼盖',x:'Plancher d\'entrepôt industriel en béton armé C40, sur une grille de 5 × 7,5 m par 3 × 8,1 m (37,5 × 24,3 m). Charge d\'exploitation 10 kN/m².',k:['911 m²','24 poteaux','C40 · HRB400'],v:'iso',run(){reset(false);ctl.autoRotate=true;ctl.autoRotateSpeed=.8;}},
  {t:'1 · Les poteaux KZ1',z:'柱 400 × 400',x:'24 poteaux de 400 × 400 mm, de ±0,000 à +3,000, aux croisements des axes ①–⑥ et Ⓐ–Ⓓ. Toute la charge du plancher finit dans ces poteaux.',k:['400 × 400 mm','H = 3,0 m'],v:'iso',run(){pre(0);show([]);build({col:1,pp:0,ps:0,sl:0});}},
- {t:'2 · Les poutres principales ZL1',z:'主梁 300 × 850 · 按弹性理论计算',x:'Sur chaque axe ① à ⑥, dans le sens des 8,1 m. Poutres continues à 3 travées, calculées en élasticité avec la courbe enveloppe des moments.',k:['300 × 850 mm','l₀ = 8,1 m','MB = −954,6 kN·m'],v:'iso',run(){pre(0);show([]);build({col:1,pp:1,ps:0,sl:0});}},
+ {t:'2 · Les poutres principales ZL1',z:'主梁 300 × 850 · 按弹性理论计算',x:'Sur chaque axe ① à ⑥, dans le sens des 8,1 m. Poutres continues à 3 travées, calculées en élasticité avec la courbe enveloppe des moments.',k:['300 × 850 mm','l₀ = 8,1 m','MB = −951,7 kN·m'],v:'iso',run(){pre(0);show([]);build({col:1,pp:1,ps:0,sl:0});}},
  {t:'3 · Les poutres secondaires CL1',z:'次梁 250 × 550 · 塑性内力重分布',x:'Tous les 2,7 m (aux tiers des PP). Une sur trois passe sur une file de poteaux, mais elle porte la dalle comme les autres : c\'est le chemin des charges qui fait la poutre principale.',k:['250 × 550 mm','l₀ = 7,2 m','5 travées'],v:'low',run(){pre(0);show([]);build({col:1,pp:1,ps:1,sl:0});}},
- {t:'4 · La dalle B1',z:'板 h = 90 mm · 单向板',x:'Panneaux de 7,5 × 2,7 m : rapport 2,78 > 2, la dalle porte dans un seul sens, vers les poutres secondaires. Calcul sur une bande de 1 m avec redistribution plastique.',k:['h = 90 mm','l₀ = 2,45 m','q = 17,10 kN/m'],v:'iso',run(){pre(1);show([]);build(ALL);}},
+ {t:'4 · La dalle B1',z:'板 h = 90 mm · 单向板',x:'Panneaux de 7,5 × 2,7 m : rapport 2,78 > 2, la dalle porte dans un seul sens, vers les poutres secondaires. Calcul sur une bande de 1 m avec redistribution plastique.',k:['h = 90 mm','l₀ = 2,45 m','q = 17,04 kN/m'],v:'iso',run(){pre(1);show([]);build(ALL);}},
  {t:'5 · Le chemin des charges',z:'传力路线：板 → 次梁 → 主梁 → 柱',x:'La charge tombe sur la dalle, passe dans les poutres secondaires, qui la donnent en charges ponctuelles aux poutres principales, puis aux poteaux et aux fondations.',k:['Dalle','→ CL1','→ ZL1','→ KZ1'],v:'bay',run(){pre(0);show([]);build(ALL);setFlow(true);}},
  {t:'6 · Ferraillage de la dalle',z:'板配筋 · 分离式配筋',x:'C10@200 en partie basse dans la travée de rive (augmenté pour la flèche), chapeaux sur les poutres secondaires prolongés de ln/3 = 850 mm, répartition C6@200. Tous les espacements ≤ 200 mm.',k:['C10@200','C6@200','a = 850 mm'],v:'slabR',run(){pre(0,0);build(ALL);show(['rSL']);}},
  {t:'7 · Ferraillage de la poutre secondaire',z:'次梁 CL1 配筋',x:'3C22 en travée (section en T, b\'f = 2 400 mm), 3C25 sur l\'appui B, étriers Φ8@200. Les aciers inférieurs de CL1 passent au-dessus de ceux de ZL1.',k:['3C22','3C25','Φ8@200'],v:'psR',run(){pre(0,0);build(ALL);show(['rPS','rSL']);}},
- {t:'8 · ZL1 en travée : les suspentes',z:'主梁跨中 · 吊筋',x:'4C32 + 2C25 en partie basse. Sous chaque poutre secondaire, deux suspentes C20 à 60° reprennent la charge ponctuelle F = 376,6 kN.',k:['4C32 + 2C25','2C20 à 60°','F = 376,6 kN'],v:'ppR',run(){pre(0,0);build(ALL);show(['rPP']);}},
+ {t:'8 · ZL1 en travée : les suspentes',z:'主梁跨中 · 吊筋',x:'4C32 + 2C25 en partie basse. Sous chaque poutre secondaire, deux suspentes C20 à 60° reprennent la charge ponctuelle F = 375,3 kN.',k:['4C32 + 2C25','2C20 à 60°','F = 375,3 kN'],v:'ppR',run(){pre(0,0);build(ALL);show(['rPP']);}},
  {t:'9 · ZL1 sur l\'appui B',z:'主梁支座 · 抵抗弯矩图',x:'Deux lits d\'aciers supérieurs (2C25 + 1C32 / 3C32), arrêtés selon le diagramme des matériaux. Étriers resserrés Φ10@120 et Φ10@150 près de l\'appui.',k:['As = 4 199 mm²','ξ = 0,314','Φ10@120'],v:'supB',run(){pre(0,0);build(ALL);show(['rPP']);}},
  {t:'10 · Coupe transversale de ZL1',z:'主梁剖面',x:'Coupe juste avant l\'appui B : deux lits supérieurs, armatures de peau, étriers, et au-dessus les aciers de la poutre secondaire et de la dalle.',k:['h₀ = 760 mm','3C12 de peau / face'],v:'sect',run(){pre(0,0);build(ALL);show(['rPP','rPS','rSL']);tween(ST,'cut',BZ-.45,1200);}},
  {t:'11 · Vue éclatée',z:'爆炸图 · 谢谢！',x:'Les niveaux de l\'ossature se séparent : dalle, poutres secondaires, poutres principales et poteaux. Merci de votre attention !',k:['Dalle','CL1','ZL1','KZ1'],v:'iso',run(){pre(1);build(ALL);show([]);setTimeout(()=>tween(ST,'ex',1,1800),700);ctl.autoRotate=true;ctl.autoRotateSpeed=.7;}}
