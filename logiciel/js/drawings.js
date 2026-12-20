@@ -362,14 +362,28 @@
     const yM = 10 + Math.max(...E.Msup.map(m => -m), 0) * kM + 2;
     const X = x => ox + x * kx, YM = m => yM + m * kM;
     p.L(X(0), yM, X(Ltot), yM, .3);
+    // enveloppe exacte : contour extérieur de tous les cas de charge (chaque diagramme est linéaire entre
+    // deux points de calcul ; on ajoute les points où deux diagrammes se croisent, d'où les « coudes »)
+    const ns = ls.length, diag = [], bx = [];
+    for (let k = 0; k < (1 << ns); k++) {
+      const pat = []; for (let i = 0; i < ns; i++) pat.push((k >> i) & 1);
+      const rr = PL.RC.contBeam(ls, Pp.pos, pat.map((q, i) => Pp.G[i] + Pp.Q[i] * q)), d = [];
+      ls.forEach((l, i) => { d.push(rr.Ms[i]); (Pp.pos[i] || []).forEach((a, j) => d.push(rr.Mp[i][j])); });
+      d.push(rr.Ms[ns]); diag.push(d);
+    }
+    ls.forEach((l, i) => { bx.push(cumL[i]); (Pp.pos[i] || []).forEach(a => bx.push(cumL[i] + a)); }); bx.push(Ltot);
     const up = [], lo = [];
-    ls.forEach((l, i) => {
-      const x0 = cumL[i], pos = Pp.pos[i] || [];
-      const ga = (Pp.Gonly && Pp.Gonly.Ms) ? Pp.Gonly.Ms : E.Msup;
-      up.push([x0, ga[i]]); lo.push([x0, E.Msup[i]]);
-      pos.forEach((a, j) => { up.push([x0 + a, E.Mmax[i][j]]); lo.push([x0 + a, E.Mmin[i][j]]); });
-      if (i === ls.length - 1) { up.push([x0 + l, ga[i + 1]]); lo.push([x0 + l, E.Msup[i + 1]]); }
-    });
+    for (let i = 0; i < bx.length - 1; i++) {
+      const ts = [0];
+      for (let a = 0; a < diag.length; a++) for (let c = a + 1; c < diag.length; c++) {
+        const d0 = diag[a][i] - diag[c][i], d1 = diag[a][i + 1] - diag[c][i + 1]; if (d0 * d1 < 0) ts.push(d0 / (d0 - d1));
+      }
+      ts.sort((u, v) => u - v).forEach(t => {
+        const x = bx[i] + (bx[i + 1] - bx[i]) * t, v = diag.map(d => d[i] + (d[i + 1] - d[i]) * t);
+        up.push([x, Math.max(...v)]); lo.push([x, Math.min(...v)]);
+      });
+    }
+    { const v = diag.map(d => d[d.length - 1]); up.push([Ltot, Math.max(...v)]); lo.push([Ltot, Math.min(...v)]); }
     // surface de l'enveloppe
     const poly = up.concat(lo.slice().reverse()).map(q => [X(q[0]), YM(q[1])]);
     p.P(poly.concat([poly[0]]), .1, 'none', '', 'rgba(158,27,27,.07)');
@@ -437,7 +451,7 @@
       add('slabSec', 'slab', L3('Dalle B1 : coupes 1–1 et 2–2', '板 B1 剖面 1–1、2–2', 'Slab B1: sections 1–1 and 2–2'), '1/5', figSlabSections, 'slabR');
       add('psElev', 'ps', L3('Poutre secondaire CL1 : ferraillage longitudinal (travée 1 et appui B)', '次梁 CL1 纵向配筋图（边跨及 B 支座）', 'Secondary beam CL1: longitudinal reinforcement'), scE, figPSElev, 'psR');
       add('psSec', 'ps', L3('Poutre secondaire CL1 : coupes transversales', '次梁 CL1 截面配筋', 'Secondary beam CL1: cross-sections'), '1/20', M2 => figSections(M2, 'ps'), 'psR');
-      add('ppDiag', 'pp', L3('Poutre principale ZL1 : enveloppes M et V et épure d’arrêt des barres', '主梁 ZL1 弯矩、剪力包络图及抵抗弯矩图', 'Main beam ZL1: M and V envelopes, bar curtailment'), L3('valeurs aux points de calcul', '计算点数值', 'values at design points'), figPPDiagrams, 'supB');
+      add('ppDiag', 'pp', L3('Poutre principale ZL1 : enveloppes M et V et épure d’arrêt des barres', '主梁 ZL1 弯矩、剪力包络图及抵抗弯矩图', 'Main beam ZL1: M and V envelopes, bar curtailment'), L3('enveloppe exacte (tous les cas de charge, coudes compris) ; valeurs aux points de calcul', '精确包络线（全部荷载组合，含转折点）；标注为计算点数值', 'exact envelope (all load cases, kinks included); values at design points'), figPPDiagrams, 'supB');
       add('ppElev', 'pp', L3('Poutre principale ZL1 : ferraillage longitudinal (travée 1, appui B, demi-travée 2)', '主梁 ZL1 纵向配筋图（边跨、B 支座及半跨）', 'Main beam ZL1: longitudinal reinforcement'), scE, figPPElev, 'ppR');
       add('ppSec', 'pp', L3('Poutre principale ZL1 : coupes transversales', '主梁 ZL1 截面配筋', 'Main beam ZL1: cross-sections'), '1/20', M2 => figSections(M2, 'pp'), 'sect');
     }
